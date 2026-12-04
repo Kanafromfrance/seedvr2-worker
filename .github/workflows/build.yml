@@ -21,4 +21,6 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/kanafromfrance/seedvr2-worker:latest
+          tags: |
+            ghcr.io/kanafromfrance/seedvr2-worker:latest
+            ghcr.io/kanafromfrance/seedvr2-worker:${{ github.sha }}
