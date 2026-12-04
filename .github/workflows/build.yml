@@ -1,0 +1,24 @@
+name: build
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: read, packages: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: jlumbroso/free-disk-space@main
+        with: { tool-cache: true, android: true, dotnet: true, haskell: true, large-packages: true, docker-images: true, swap-storage: true }
+      - uses: actions/checkout@v4
+      - name: modèles
+        run: |
+          mkdir -p models
+          for f in seedvr2_ema_3b_fp8_e4m3fn.safetensors ema_vae_fp16.safetensors; do
+            curl -sfL -o models/$f "https://huggingface.co/numz/SeedVR2_comfyUI/resolve/main/$f"
+          done
+          ls -la models
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/seedvr2-worker:latest
