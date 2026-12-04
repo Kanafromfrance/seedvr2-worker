@@ -21,4 +21,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/seedvr2-worker:latest
+          tags: ghcr.io/kanafromfrance/seedvr2-worker:latest
