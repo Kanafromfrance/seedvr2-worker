@@ -13,9 +13,12 @@ def handler(job):
     os.makedirs(d + "/out", exist_ok=True)
     src = d + "/in.mp4"
     urllib.request.urlretrieve(inp["url"], src)
-    args = (inp.get("args") or DEFAULT).split()
-    r = subprocess.run(["python", "inference_cli.py", src, "--output", d + "/out/"] + args, cwd="/opt/sv",
-                       capture_output=True, text=True)
+    if inp.get("mode", "esrgan") == "esrgan":   # Paul 04/12 : Real-ESRGAN retenu (rapide, quelques centimes)
+        r = subprocess.run(["python", "/opt/esrgan.py", src, d + "/out/out.mp4"], capture_output=True, text=True)
+    else:
+        args = (inp.get("args") or DEFAULT).split()
+        r = subprocess.run(["python", "inference_cli.py", src, "--output", d + "/out/"] + args, cwd="/opt/sv",
+                           capture_output=True, text=True)
     outs = [f for f in os.listdir(d + "/out") if f.endswith(".mp4")]
     if not outs:
         return {"error": (r.stdout + r.stderr)[-1500:]}
